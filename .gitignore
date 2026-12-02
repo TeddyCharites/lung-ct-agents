@@ -16,3 +16,13 @@ data/qdrant_local/
 data/*.db
 *.sqlite
 *.sqlite3
+
+# Medical imaging data & model weights (never commit)
+*.nii
+*.nii.gz
+*.dcm
+*.mhd
+*.raw
+*.pt
+*.pth
+*.ckpt
