@@ -1,0 +1,77 @@
+# Default configuration for Lung CT Multi-Agent System
+# Optimized for NVIDIA GeForce RTX 5060 (8GB VRAM) + CUDA 12.8+
+
+project:
+  name: "lung-ct-agents"
+  version: "0.1.0"
+
+hardware:
+  device: "cuda"
+  gpu_name: "NVIDIA GeForce RTX 5060"
+  vram_gb: 8
+  amp: true
+  batch_size: 1
+  empty_cache_between_steps: true
+
+paths:
+  data_dir: "./data"
+  raw_dir: "./data/raw"
+  storage_dir: "./data/storage"
+  qdrant_path: "./data/qdrant_local"
+  database_url: "sqlite:///./data/lung_ct.db"
+
+preprocess:
+  anonymize_dicom: true
+  dicom_standard: "PS3.15"
+  target_spacing_mm: [1.0, 1.0, 1.0]
+  hu_window:
+    lung_min: -1000
+    lung_max: 400
+    clip_min: -1024
+    clip_max: 3071
+  lungmask_model: "LTRCLobes"
+
+vision:
+  device: "cuda"
+  amp: true
+  batch_size: 1
+  max_patch_size: [128, 128, 64]
+  empty_cache_between_steps: true
+
+  nodule_detection:
+    model_name: "retinanet3d-monai-v1"
+    amp: true
+    batch_size: 1
+    patch_size: [128, 128, 64]
+    sw_batch_size: 1
+    overlap: 0.25
+    score_threshold: 0.5
+    nms_threshold: 0.22
+
+  fibrosis_seg:
+    model_name: "nnunet-ild-v1"
+    amp: true
+    batch_size: 1
+    patch_size: [128, 128, 64]
+    hu_thresholds:
+      ground_glass_min: -750
+      ground_glass_max: -300
+      reticulation_min: -300
+      reticulation_max: -100
+
+rag:
+  embedding_model: "BAAI/bge-m3"
+  reranker_model: "BAAI/bge-reranker-v2-m3"
+  collection_name: "lung_ct_guidelines"
+  chunk_size: 512
+  chunk_overlap: 64
+  top_k_bm25: 10
+  top_k_dense: 10
+  rrf_k: 60
+  top_k_final: 5
+
+agents:
+  llm_provider: "gemini"
+  max_revision_loops: 2
+  critic_numeric_tolerance: 0.1
+  require_human_review: true

@@ -1,0 +1,18 @@
+# Python & virtual environment
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Environment variables
+.env
+
+# Data, storage & local vector store
+data/raw/
+data/storage/
+data/qdrant_local/
+data/*.db
+*.sqlite
+*.sqlite3
